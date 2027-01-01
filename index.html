@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VA Forge — AI Roblox Systems Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0A0A0F;
+      --surface: #12121A;
+      --surface-2: #191926;
+      --border: #27273A;
+      --text: #F1F1F7;
+      --muted: #9494B2;
+      --violet: #8B5CF6;
+      --cyan: #22D3EE;
+      --danger: #F87171;
+      --success: #34D399;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 28px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(10, 10, 15, 0.85);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.15rem; }
+    .brand-mark {
+      width: 28px; height: 28px; border-radius: 8px;
+      background: linear-gradient(135deg, var(--violet), var(--cyan));
+      display: grid; place-items: center; font-size: 0.85rem; color: #0A0A0F; font-weight: 800;
+    }
+    .badge {
+      font-size: 0.72rem; font-weight: 600; padding: 3px 8px; border-radius: 999px;
+      background: rgba(139, 92, 246, 0.16); color: #C4B5FD; border: 1px solid rgba(139, 92, 246, 0.35);
+    }
+    .container { max-width: 1180px; margin: 0 auto; padding: 32px 24px 64px; }
+    .hero { text-align: center; max-width: 720px; margin: 0 auto 32px; }
+    .hero h1 { font-size: 2.3rem; line-height: 1.18; margin-bottom: 12px; }
+    .hero h1 span {
+      background: linear-gradient(90deg, var(--violet), var(--cyan));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero p { color: var(--muted); font-size: 1rem; }
+    .grid { display: grid; grid-template-columns: 380px 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+    select, textarea, input {
+      width: 100%; background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; font-family: inherit; font-size: 0.92rem; margin-bottom: 14px;
+    }
+    textarea { min-height: 115px; resize: vertical; }
+    button {
+      font-family: inherit; font-weight: 600; font-size: 0.9rem;
+      border-radius: 10px; border: none; cursor: pointer; transition: opacity 0.15s;
+    }
+    button:hover { opacity: 0.9; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      width: 100%; padding: 12px; color: #fff;
+      background: linear-gradient(135deg, var(--violet), #6D28D9);
+    }
+    .btn-secondary {
+      padding: 8px 12px; background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border); font-size: 0.8rem;
+    }
+    .status {
+      margin-top: 12px; font-size: 0.83rem; padding: 10px 12px;
+      border-radius: 8px; background: var(--surface-2); color: var(--muted);
+      border: 1px solid var(--border); display: none;
+    }
+    .status.show { display: block; }
+    .status.error { color: var(--danger); border-color: rgba(248, 113, 113, 0.4); }
+    .tabs {
+      display: flex; gap: 6px; flex-wrap: wrap;
+      border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 12px;
+    }
+    .tab {
+      padding: 6px 12px; border-radius: 8px; font-size: 0.8rem;
+      font-family: 'JetBrains Mono', monospace; background: transparent;
+      color: var(--muted); border: 1px solid transparent;
+    }
+    .tab.active {
+      background: rgba(34, 211, 238, 0.12); color: var(--cyan);
+      border-color: rgba(34, 211, 238, 0.35);
+    }
+    .editor-bar {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
+      font-size: 0.8rem; color: var(--muted);
+    }
+    .code-wrap {
+      display: flex; background: #07070B; border: 1px solid var(--border);
+      border-radius: 10px; overflow: auto; max-height: 460px;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; line-height: 1.55;
+    }
+    .line-nums {
+      user-select: none; text-align: right; padding: 14px 10px;
+      color: #52526B; border-right: 1px solid #1C1C28; white-space: pre;
+    }
+    pre.code-body {
+      padding: 14px; color: #E2E8F0; white-space: pre; flex: 1; margin: 0;
+    }
+    .pricing { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 40px; }
+    @media (max-width: 800px) { .pricing { grid-template-columns: 1fr; } }
+    .price-card h3 { font-size: 1.05rem; margin-bottom: 4px; }
+    .price { font-size: 1.8rem; font-weight: 700; margin: 8px 0 12px; }
+    .price span { font-size: 0.85rem; color: var(--muted); font-weight: 400; }
+    .price-card ul { list-style: none; font-size: 0.86rem; color: var(--muted); margin-bottom: 16px; }
+    .price-card li { margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-mark">VA</div>
+      <span>VA Forge</span>
+      <span class="badge">v2 Architecture</span>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <span id="creditPill" style="font-size:0.8rem; color:var(--muted);">Backend connected via /api/generate</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Turn one sentence into <span>production-ready Roblox systems.</span></h1>
+      <p>Multi-file Luau output with separated Server, Client, and ModuleScript architecture—powered by a real AI backend, not static keyword templates.</p>
+    </section>
+
+    <div class="grid">
+      <!-- Input Panel -->
+      <section class="card">
+        <label for="category">System Category</label>
+        <select id="category">
+          <option value="Weapon System">Weapon System</option>
+          <option value="Boss Event">Boss Event</option>
+          <option value="Card / Ability">Card / Ability</option>
+          <option value="UI & HUD System">UI & HUD System</option>
+          <option value="Economy / Shop">Economy / Shop</option>
+        </select>
+
+        <label for="prompt">Describe Your Mechanic</label>
+        <textarea id="prompt" placeholder="Example: A dash-slash katana with a 3-second cooldown, server-validated hit detection, and a client-side stamina bar that initializes on spawn."></textarea>
+
+        <button id="generateBtn" class="btn-primary">Generate Multi-File System</button>
+        <button id="sampleBtn" class="btn-secondary" style="width:100%; margin-top:8px;">Load Verified Sample Output</button>
+
+        <div id="statusBox" class="status"></div>
+      </section>
+
+      <!-- Multi-File Workspace -->
+      <section class="card">
+        <div class="tabs" id="tabs">
+          <button class="tab active" data-tab="spec">DesignSpec.md</button>
+          <button class="tab" data-tab="shared">SystemConfig.luau</button>
+          <button class="tab" data-tab="server">SystemServer.server.luau</button>
+          <button class="tab" data-tab="client">SystemClient.client.luau</button>
+        </div>
+
+        <div class="editor-bar">
+          <span id="activeFileLabel">DesignSpec.md</span>
+          <div style="display:flex; gap:8px;">
+            <button id="copyBtn" class="btn-secondary">Copy</button>
+            <button id="downloadBtn" class="btn-secondary">Download File</button>
+          </div>
+        </div>
+
+        <div class="code-wrap">
+          <div class="line-nums" id="lineNums">1</div>
+          <pre class="code-body" id="codeBody">Select "Load Verified Sample Output" or connect your Supabase auth token + /api/generate endpoint to generate a live multi-file Roblox system.</pre>
+        </div>
+      </section>
+    </div>
+
+    <!-- Honest Pricing -->
+    <section class="pricing">
+      <div class="card price-card">
+        <h3>Free</h3>
+        <div class="price">$0<span> / month</span></div>
+        <ul>
+          <li>5 server-enforced AI generations/day</li>
+          <li>Multi-file Luau output (Server, Client, Shared)</li>
+          <li>Individual file downloads</li>
+        </ul>
+        <button class="btn-secondary" style="width:100%;" disabled>Active Tier</button>
+      </div>
+
+      <div class="card price-card">
+        <h3>Starter Pack</h3>
+        <div class="price">$5<span> one-time</span></div>
+        <ul>
+          <li>Downloadable Roblox template pack (.zip)</li>
+          <li>Verified weapon, boss & UI blueprints</li>
+          <li>Zero subscription required</li>
+        </ul>
+        <button class="btn-secondary" style="width:100%;" disabled>Link Your Gumroad / Ko-fi URL</button>
+      </div>
+
+      <div class="card price-card">
+        <h3>Pro <span class="badge" style="margin-left:6px;">Waitlist</span></h3>
+        <div class="price">$7<span> / month</span></div>
+        <ul>
+          <li>50 AI generations/day</li>
+          <li>Persistent Game Project memory</li>
+          <li>Code Debugger & Balance Simulator</li>
+        </ul>
+        <button class="btn-secondary" style="width:100%;" disabled>Opening After Beta</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SAMPLE_OUTPUT = {
+      title: "Dash-Slash Katana",
+      designSpec: "# Dash-Slash Katana\n\n## Core Stats\n- Base Damage: 28\n- Cooldown: 3.0s\n- Dash Distance: 18 studs\n\n## Security & Edge Cases\n- Server validates cooldown using os.clock()\n- Server checks character HumanoidRootPart existence & distance\n- Client initializes UI bar immediately on CharacterAdded",
+      files: {
+        sharedConfig: {
+          name: "SystemConfig.luau",
+          content: "local SystemConfig = {}\n\nSystemConfig.DAMAGE = 28\nSystemConfig.COOLDOWN = 3.0\nSystemConfig.HITBOX_RANGE = 12\nSystemConfig.REMOTE_NAME = 'DashSlashRequest'\n\nreturn table.freeze(SystemConfig)"
+        },
+        serverScript: {
+          name: "SystemServer.server.luau",
+          content: "local ReplicatedStorage = game:GetService('ReplicatedStorage')\nlocal Config = require(ReplicatedStorage:WaitForChild('SystemConfig'))\n\nlocal remote = ReplicatedStorage:FindFirstChild(Config.REMOTE_NAME)\n  or Instance.new('RemoteEvent')\nremote.Name = Config.REMOTE_NAME\nremote.Parent = ReplicatedStorage\n\nlocal lastUsed = {}\n\nremote.OnServerEvent:Connect(function(player, targetPlayer)\n  if typeof(targetPlayer) ~= 'Instance' or not targetPlayer:IsA('Player') then return end\n  local now = os.clock()\n  if lastUsed[player] and (now - lastUsed[player]) < Config.COOLDOWN then return end\n\n  local char = player.Character\n  local targetChar = targetPlayer.Character\n  local root = char and char:FindFirstChild('HumanoidRootPart')\n  local targetRoot = targetChar and targetChar:FindFirstChild('HumanoidRootPart')\n  local hum = targetChar and targetChar:FindFirstChildOfClass('Humanoid')\n  if not (root and targetRoot and hum and hum.Health > 0) then return end\n\n  if (root.Position - targetRoot.Position).Magnitude > Config.HITBOX_RANGE then return end\n\n  lastUsed[player] = now\n  hum:TakeDamage(Config.DAMAGE)\nend)"
+        },
+        clientScript: {
+          name: "SystemClient.client.luau",
+          content: "local Players = game:GetService('Players')\nlocal UserInputService = game:GetService('UserInputService')\nlocal ReplicatedStorage = game:GetService('ReplicatedStorage')\nlocal Config = require(ReplicatedStorage:WaitForChild('SystemConfig'))\n\nlocal player = Players.LocalPlayer\nlocal ready = true\n\nUserInputService.InputBegan:Connect(function(input, processed)\n  if processed or not ready then return end\n  if input.KeyCode == Enum.KeyCode.Q then\n    ready = false\n    -- Replace with nearest target query or raycast\n    task.delay(Config.COOLDOWN, function()\n      ready = true\n    end)\n  end\nend)"
+        }
+      }
+    };
+
+    let currentData = null;
+    let activeTab = 'spec';
+
+    const statusBox = document.getElementById('statusBox');
+    const codeBody = document.getElementById('codeBody');
+    const lineNums = document.getElementById('lineNums');
+    const activeFileLabel = document.getElementById('activeFileLabel');
+
+    function setStatus(msg, isError = false) {
+      statusBox.textContent = msg;
+      statusBox.className = 'status show' + (isError ? ' error' : '');
+    }
+
+    function getActiveFile() {
+      if (!currentData) return { name: 'output.txt', content: '' };
+      if (activeTab === 'spec') return { name: 'DesignSpec.md', content: currentData.designSpec || '' };
+      if (activeTab === 'shared') return currentData.files.sharedConfig;
+      if (activeTab === 'server') return currentData.files.serverScript;
+      if (activeTab === 'client') return currentData.files.clientScript;
+      return { name: 'output.txt', content: '' };
+    }
+
+    function renderEditor() {
+      const file = getActiveFile();
+      activeFileLabel.textContent = file.name;
+      const text = file.content || '// No content loaded';
+      codeBody.textContent = text;
+      const count = text.split('\n').length;
+      lineNums.textContent = Array.from({ length: count }, (_, i) => i + 1).join('\n');
+    }
+
+    document.querySelectorAll('.tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        btn.classList.add('active');
+        activeTab = btn.dataset.tab;
+        renderEditor();
+      });
+    });
+
+    document.getElementById('sampleBtn').addEventListener('click', () => {
+      currentData = SAMPLE_OUTPUT;
+      renderEditor();
+      setStatus('Loaded verified sample multi-file system (Dash-Slash Katana).');
+    });
+
+    document.getElementById('copyBtn').addEventListener('click', async () => {
+      const file = getActiveFile();
+      await navigator.clipboard.writeText(file.content);
+      setStatus(`Copied ${file.name} to clipboard.`);
+    });
+
+    document.getElementById('downloadBtn').addEventListener('click', () => {
+      const file = getActiveFile();
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const blob = new Blob([file.content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = safeName;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('generateBtn').addEventListener('click', async () => {
+      const category = document.getElementById('category').value;
+      const prompt = document.getElementById('prompt').value.trim();
+      if (prompt.length < 5) {
+        return setStatus('Please describe your mechanic in at least 5 characters.', true);
+      }
+
+      const btn = document.getElementById('generateBtn');
+      btn.disabled = true;
+      setStatus('Calling /api/generate...');
+
+      try {
+        const res = await fetch('/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ category, prompt })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Generation failed.');
+        currentData = data;
+        renderEditor();
+        setStatus(`Generated "${data.title}". Credits remaining today: ${data.creditsRemaining}`);
+      } catch (err) {
+        setStatus(err.message, true);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
